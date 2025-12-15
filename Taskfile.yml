@@ -1,0 +1,28 @@
+version: "3"
+
+dotenv: [".env", "{{.ENV}}/.env.", "{{.HOME}}/.env"]
+
+includes:
+  tf: ./.taskfiles/tf.yml
+
+vars:
+  TOOL: '{{ .TOOL | default "tofu" }}'
+  TFROOT_DIR: "."
+  WORKSPACE: '{{ .WORKSPACE | default "dev" }}'
+  TF_VAR_environment: '{{ .WORKSPACE | default "dev" }}'
+  TFPLAN_FILE: "planfile-{{ .WORKSPACE }}"
+  REPORT_FILE: "report-{{ .WORKSPACE }}.json"
+  GITLAB_USERNAME: '{{ .GITLAB_USERNAME | default "$gitlab-ci-token" }}'
+  GITLAB_TOKEN: "{{ .GITLAB_TOKEN | default .CI_JOB_TOKEN }}"
+
+tasks:
+  clean:
+    dir: "{{ .TFROOT_DIR }}"
+    desc: Clean {{ .TOOL }} workspace. Intended to run locally
+    cmds:
+      - find . -name ".terraform" -type d -print0 | xargs -0 rm -rf
+      - find . -name "planfile-*" -type f -print0 | xargs -0 rm -f
+      - find . -name "report*.json" -type f -print0 | xargs -0 rm -f
+      - find . -name ".terraform.lock.hcl" -type f -print0 | xargs -0 rm -f
+      - find . -name "*.txt" -type f -print0 | xargs -0 rm -f
+      - find . -name "*tfstate*" -type f -print0 | xargs -0 rm -f

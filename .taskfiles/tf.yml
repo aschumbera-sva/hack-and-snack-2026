@@ -1,0 +1,73 @@
+version: "3"
+
+tasks:
+  init:
+    dir: "{{ .TFROOT_DIR }}"
+    desc: Init {{ .TOOL }} with Gitlab Backend
+    cmds:
+      - |
+        echo "Initializing backend for workspace '{{ .WORKSPACE }}'"
+        {{ .TOOL }} init -reconfigure -upgrade \
+          -backend-config="address=https://${GITLAB_BASE_URL}/api/v4/projects/${CI_PROJECT_ID}/terraform/state/{{ .WORKSPACE }}" \
+          -backend-config="lock_address=https://${GITLAB_BASE_URL}/api/v4/projects/${CI_PROJECT_ID}/terraform/state/{{ .WORKSPACE }}/lock" \
+          -backend-config="unlock_address=https://${GITLAB_BASE_URL}/api/v4/projects/${CI_PROJECT_ID}/terraform/state/{{ .WORKSPACE }}/lock" \
+          -backend-config="username=${GITLAB_USERNAME:-gitlab-ci-token}" \
+          -backend-config="password=${GITLAB_TOKEN:-$CI_JOB_TOKEN}" \
+          -backend-config="lock_method=POST" \
+          -backend-config="unlock_method=DELETE" \
+          -backend-config="retry_wait_min=5"
+  init:migrate:
+    dir: "{{ .TFROOT_DIR }}"
+    desc: Init {{ .TOOL }} with Gitlab Backend
+    cmds:
+      - |
+        echo "Initializing backend for workspace '{{ .WORKSPACE }}'"
+        {{ .TOOL }} init --migrate-state -upgrade \
+          -backend-config="address=https://${GITLAB_BASE_URL}/api/v4/projects/${CI_PROJECT_ID}/terraform/state/{{ .WORKSPACE }}" \
+          -backend-config="lock_address=https://${GITLAB_BASE_URL}/api/v4/projects/${CI_PROJECT_ID}/terraform/state/{{ .WORKSPACE }}/lock" \
+          -backend-config="unlock_address=https://${GITLAB_BASE_URL}/api/v4/projects/${CI_PROJECT_ID}/terraform/state/{{ .WORKSPACE }}/lock" \
+          -backend-config="username=${GITLAB_USERNAME:-gitlab-ci-token}" \
+          -backend-config="password=${GITLAB_TOKEN:-$CI_JOB_TOKEN}" \
+          -backend-config="lock_method=POST" \
+          -backend-config="unlock_method=DELETE" \
+          -backend-config="retry_wait_min=5"
+
+  validate:
+    dir: "{{ .TFROOT_DIR }}"
+    desc: Validate {{ .TOOL }} configuration
+    cmds:
+      - '{{ .TOOL }} validate'
+
+  plan:
+    dir: "{{ .TFROOT_DIR }}"
+    desc: Run {{ .TOOL }} plan
+    cmds:
+      - task: init
+      - task: validate
+      - |
+        {{ .TOOL }} plan -var-file={{ .WORKSPACE }}.tfvars -var="environment={{ .WORKSPACE }}" -out="{{ .TFPLAN_FILE }}"
+      - |
+        {{ .TOOL }} show -json "{{ .TFPLAN_FILE }}" | jq -r '
+          ([.resource_changes[]?.change.actions?] | flatten)
+          | {"create": (map(select(.=="create"))|length),
+             "update": (map(select(.=="update"))|length),
+             "delete": (map(select(.=="delete"))|length)}' \
+          > "{{ .REPORT_FILE }}"
+  
+  apply:
+    dir: "{{ .TFROOT_DIR }}"
+    desc: Apply {{ .TOOL }} configuration
+    cmds:
+      - '{{ .TOOL }} apply "{{ .TFPLAN_FILE }}" '
+
+  destroy:
+    dir: "{{ .TFROOT_DIR }}"
+    desc: Destroy {{ .TOOL }} resources for workspace "{{ .WORKSPACE }}"
+    cmds:
+      - task: init
+      - task: validate
+      - |
+        echo "⚠️ Destroying all resources for workspace '{{ .WORKSPACE }}'! ⚠️"
+        echo "⚠️ Waiting 120s to confirm! ⚠️"
+        sleep 120
+      - '{{ .TOOL }} destroy -var="environment={{ .WORKSPACE }}" -var-file={{ .WORKSPACE }}.tfvars -auto-approve'
