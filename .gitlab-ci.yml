@@ -24,7 +24,12 @@ variables:
   TF_VAR_environment: 
     value: "${ENVIRONMENT}"
     description: "our workspace replacement for the Taskfile and HTTP Backend"
-
+  TF_VAR_gitlab_token: 
+    value: "${CI_JOB_TOKEN}"
+    description: "Gitlab token for accessing the Gitlab Terraform State API"
+  TF_VAR_gitlab_project_id:
+    value: "${CI_PROJECT_ID}"
+    description: "Gitlab Project ID where the Terraform State is stored"
 
 .runner-tags: &runner-tags
   - labwi
