@@ -11,6 +11,7 @@ vars:
 env:
   TF_VAR_gitlab_token: "{{ .GITLAB_TOKEN }}"
   TF_VAR_gitlab_base_url: "{{ .GITLAB_BASE_URL }}"
+  TF_VAR_gitlab_project_id: "{{ .GITLAB_PROJECT_ID }}"
 
 tasks:
   init:
@@ -19,7 +20,7 @@ tasks:
     cmds:
       - |
         echo "Initializing backend for workspace '{{ .WORKSPACE }}'"
-        {{ .TOOL }} init -reconfigure -upgrade \
+        {{ .TOOL }} init -reconfigure \
           -backend-config="address=https://${GITLAB_BASE_URL}/api/v4/projects/${CI_PROJECT_ID}/terraform/state/{{ .WORKSPACE }}" \
           -backend-config="lock_address=https://${GITLAB_BASE_URL}/api/v4/projects/${CI_PROJECT_ID}/terraform/state/{{ .WORKSPACE }}/lock" \
           -backend-config="unlock_address=https://${GITLAB_BASE_URL}/api/v4/projects/${CI_PROJECT_ID}/terraform/state/{{ .WORKSPACE }}/lock" \
@@ -30,11 +31,26 @@ tasks:
           -backend-config="retry_wait_min=5"
   init:migrate:
     dir: "{{ .TFROOT_DIR }}"
-    desc: Init {{ .TOOL }} with Gitlab Backend
+    desc: Init {{ .TOOL }} with Gitlab Backend and migrate state
     cmds:
       - |
         echo "Initializing backend for workspace '{{ .WORKSPACE }}'"
         {{ .TOOL }} init --migrate-state -upgrade \
+          -backend-config="address=https://${GITLAB_BASE_URL}/api/v4/projects/${CI_PROJECT_ID}/terraform/state/{{ .WORKSPACE }}" \
+          -backend-config="lock_address=https://${GITLAB_BASE_URL}/api/v4/projects/${CI_PROJECT_ID}/terraform/state/{{ .WORKSPACE }}/lock" \
+          -backend-config="unlock_address=https://${GITLAB_BASE_URL}/api/v4/projects/${CI_PROJECT_ID}/terraform/state/{{ .WORKSPACE }}/lock" \
+          -backend-config="username=${GITLAB_USERNAME:-gitlab-ci-token}" \
+          -backend-config="password=${GITLAB_TOKEN:-$CI_JOB_TOKEN}" \
+          -backend-config="lock_method=POST" \
+          -backend-config="unlock_method=DELETE" \
+          -backend-config="retry_wait_min=5"
+  init:upgrade:
+    dir: "{{ .TFROOT_DIR }}"
+    desc: Init {{ .TOOL }} with Gitlab Backend and explictly allow upgrades to providers
+    cmds:
+      - |
+        echo "Initializing backend for workspace '{{ .WORKSPACE }}'"
+        {{ .TOOL }} init -reconfigure -upgrade \
           -backend-config="address=https://${GITLAB_BASE_URL}/api/v4/projects/${CI_PROJECT_ID}/terraform/state/{{ .WORKSPACE }}" \
           -backend-config="lock_address=https://${GITLAB_BASE_URL}/api/v4/projects/${CI_PROJECT_ID}/terraform/state/{{ .WORKSPACE }}/lock" \
           -backend-config="unlock_address=https://${GITLAB_BASE_URL}/api/v4/projects/${CI_PROJECT_ID}/terraform/state/{{ .WORKSPACE }}/lock" \

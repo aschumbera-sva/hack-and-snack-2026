@@ -1,8 +1,10 @@
 include:
+#  https://gitlab.com/components/opentofu/-/releases
   - component: $CI_SERVER_FQDN/components/opentofu/job-templates@4.0.0
     inputs:
       version: latest
       opentofu_version: 1.11.1
+      # https://github.com/opentofu/opentofu/releases
       var_file: ${ENVIRONMENT}.tfvars
       auto_define_backend: false
       state_name: ${TOFU_STATE_NAME}      
@@ -11,7 +13,7 @@ stages:
   - plan
   - apply
 
-variables:
+variables: # all just default values for easier usage, can be overridden
   GITLAB_TOFU_VAR_FILE: 
     value: "default.tfvars" 
     description: "Name of the tfvars file to use (e.g. dev.tfvars, prod.tfvars)"
@@ -34,12 +36,12 @@ variables:
     value: "${CI_SERVER_HOST}"
     description: "The Gitlab instance base URL without protocol (e.g., gitlab.com or mycompany.gitlab.com)"
 
-.runner-tags: &runner-tags
+.runner-tags: &runner-tags # yaml anchor
   - labwi
   - docker
 
 .job_defaults:
-  tags: *runner-tags
+  tags: *runner-tags # anchor goes here
   environment: ${TOFU_STATE_NAME}
 
 plan:

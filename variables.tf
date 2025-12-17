@@ -27,4 +27,5 @@ variable "runner_name" {
 
 variable "tags" {
     type = list(string)
+    description = "Gitlab Runner Tags"
 }
