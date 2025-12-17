@@ -41,6 +41,9 @@ variables:
 .job_defaults:
   tags: *runner-tags
   environment: ${TOFU_STATE_NAME}
+  before_script:
+  -  git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@codehub.sva.de".insteadOf https://codehub.sva.de # use CI Job token to Authenticate 
+
 
 
 plan:
