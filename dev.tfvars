@@ -1,1 +1,2 @@
-content="this is from dev.tfvars"
+runner_name="Dev McDevFace"
+tags=["development", "unstable"]

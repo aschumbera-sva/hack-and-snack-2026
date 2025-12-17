@@ -1,1 +1,2 @@
-content="this is from prod.tfvars and totally different!"
+tags=["live", "stable"]
+runner_name="mylittleprodrunner"
