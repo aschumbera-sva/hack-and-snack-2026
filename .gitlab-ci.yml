@@ -7,13 +7,15 @@ include:
       auto_define_backend: false
       state_name: ${TOFU_STATE_NAME}      
 
+stages:
+  - plan
 
 variables:
   GITLAB_TOFU_VAR_FILE: 
-    value: "dev.tfvars" 
+    value: "default.tfvars" 
     description: "Name of the tfvars file to use (e.g. dev.tfvars, prod.tfvars)"
   ENVIRONMENT:
-    value: "dev"
+    value: "default"
     description: "Environment to deploy to (e.g. dev, prod)"
   TOFU_STATE_NAME: 
     value: "default"
