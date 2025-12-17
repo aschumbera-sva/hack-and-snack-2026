@@ -1,0 +1,31 @@
+include:
+  - component: $CI_SERVER_FQDN/components/opentofu/job-templates@2.13.0
+    inputs:
+      version: latest
+      opentofu_version: 1.10.3
+      var_file: ${environment}.tfvars
+      auto_define_backend: false
+      state_name: ${TOFU_STATE_NAME}      
+
+
+variables:
+  GITLAB_TOFU_VAR_FILE: 
+    value: "dev.tfvars" 
+    description: "Name of the tfvars file to use (e.g. dev.tfvars, prod.tfvars)"
+  ENVIRONMENT:
+    value: "dev"
+    description: "Environment to deploy to (e.g. dev, prod)"
+  TOFU_STATE_NAME: 
+    value: "default"
+    description: "Name of the state file to use (e.g. dev.tfstate, prod.tfstate)"
+
+
+.runner-tags: &runner-tags
+  - labwi
+  - docker
+
+plan:
+  extends: [.opentofu:plan]
+  stage: plan
+  tags: *runner-tags
+  environment: ${TOFU_STATE_NAME}
