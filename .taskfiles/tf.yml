@@ -1,5 +1,17 @@
 version: "3"
 
+vars:  
+  WORKSPACE: '{{ .WORKSPACE | default "dev" }}'
+  TF_VAR_environment: '{{ .WORKSPACE | default "dev" }}'
+  TFPLAN_FILE: "planfile-{{ .WORKSPACE }}"
+  REPORT_FILE: "report-{{ .WORKSPACE }}.json"
+  GITLAB_USERNAME: '{{ .GITLAB_USERNAME | default "$gitlab-ci-token" }}'
+  GITLAB_TOKEN: "{{ .GITLAB_TOKEN | default .CI_JOB_TOKEN }}"
+
+env:
+  TF_VAR_gitlab_token: "{{ .GITLAB_TOKEN }}"
+  TF_VAR_gitlab_base_url: "{{ .GITLAB_BASE_URL }}"
+
 tasks:
   init:
     dir: "{{ .TFROOT_DIR }}"

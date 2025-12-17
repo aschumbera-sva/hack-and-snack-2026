@@ -5,15 +5,11 @@ dotenv: [".env", "{{.ENV}}/.env.", "{{.HOME}}/.env"]
 includes:
   tf: ./.taskfiles/tf.yml
 
-vars:
+vars: # these are Task Variables, they are NOT exported to shell.
   TOOL: '{{ .TOOL | default "tofu" }}'
   TFROOT_DIR: "."
-  WORKSPACE: '{{ .WORKSPACE | default "dev" }}'
-  TF_VAR_environment: '{{ .WORKSPACE | default "dev" }}'
-  TFPLAN_FILE: "planfile-{{ .WORKSPACE }}"
-  REPORT_FILE: "report-{{ .WORKSPACE }}.json"
-  GITLAB_USERNAME: '{{ .GITLAB_USERNAME | default "$gitlab-ci-token" }}'
-  GITLAB_TOKEN: "{{ .GITLAB_TOKEN | default .CI_JOB_TOKEN }}"
+
+
 
 tasks:
   clean:
