@@ -3,7 +3,7 @@ include:
     inputs:
       version: latest
       opentofu_version: 1.10.3
-      var_file: ${environment}.tfvars
+      var_file: ${ENVIRONMENT}.tfvars
       auto_define_backend: false
       state_name: ${TOFU_STATE_NAME}      
 
@@ -31,3 +31,4 @@ plan:
   stage: plan
   tags: *runner-tags
   environment: ${TOFU_STATE_NAME}
+
