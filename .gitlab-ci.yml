@@ -30,6 +30,9 @@ variables:
   TF_VAR_gitlab_project_id:
     value: "${CI_PROJECT_ID}"
     description: "Gitlab Project ID where the Terraform State is stored"
+  TF_VAR_gitlab_base_url:
+    value: "${CI_SERVER_HOST}"
+    description: "The Gitlab instance base URL without protocol (e.g., gitlab.com or mycompany.gitlab.com)"
 
 .runner-tags: &runner-tags
   - labwi
