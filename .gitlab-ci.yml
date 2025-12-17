@@ -9,6 +9,7 @@ include:
 
 stages:
   - plan
+  - apply
 
 variables:
   GITLAB_TOFU_VAR_FILE: 
@@ -20,15 +21,27 @@ variables:
   TOFU_STATE_NAME: 
     value: "default"
     description: "Name of the state file to use (e.g. dev.tfstate, prod.tfstate)"
+  TF_VAR_environment: 
+    value: "${ENVIRONMENT}"
+    description: "our workspace replacement for the Taskfile and HTTP Backend"
 
 
 .runner-tags: &runner-tags
   - labwi
   - docker
 
-plan:
-  extends: [.opentofu:plan]
-  stage: plan
+.job_defaults:
   tags: *runner-tags
   environment: ${TOFU_STATE_NAME}
+
+
+plan:
+  extends: [.job_defaults, .opentofu:plan]
+  stage: plan
+
+
+apply:
+  extends: [.job_defaults, .opentofu:apply]
+  stage: apply
+  when: manual
 
