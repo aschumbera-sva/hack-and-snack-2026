@@ -1,8 +1,8 @@
 include:
-  - component: $CI_SERVER_FQDN/components/opentofu/job-templates@2.13.0
+  - component: $CI_SERVER_FQDN/components/opentofu/job-templates@4.0.0
     inputs:
       version: latest
-      opentofu_version: 1.10.3
+      opentofu_version: 1.11.1
       var_file: ${ENVIRONMENT}.tfvars
       auto_define_backend: false
       state_name: ${TOFU_STATE_NAME}      
@@ -26,7 +26,7 @@ variables:
     description: "our workspace replacement for the Taskfile and HTTP Backend"
   TF_VAR_gitlab_token: 
     value: "${GITLAB_PROJECT_ACCESS_TOKEN}"
-    description: "Gitlab token for accessing the Gitlab Terraform State API, has to be manually created in CICD variables"
+    description: "Gitlab token for accessing the Gitlab RUNNER API, has to be manually created in CICD variables"
   TF_VAR_gitlab_project_id:
     value: "${CI_PROJECT_ID}"
     description: "Gitlab Project ID where the Terraform State is stored"
