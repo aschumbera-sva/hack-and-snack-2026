@@ -1,6 +1,6 @@
 include:
 #  https://gitlab.com/components/opentofu/-/releases
-  - component: $CI_SERVER_FQDN/components/opentofu/job-templates@4.0.0
+  - component: $CI_SERVER_FQDN/components/opentofu/job-templates@4.2.0
     inputs:
       version: latest
       opentofu_version: 1.11.3
