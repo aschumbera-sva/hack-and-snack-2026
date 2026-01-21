@@ -1,3 +1,4 @@
+![img](doc/img/header-hack-snack-sva-2026.png)
 # Hack & Snack 2026 - nicht jeder braucht S3 
 ## Terraform States in Gitlab clever managen
 
