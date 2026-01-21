@@ -9,8 +9,6 @@ vars: # these are Task Variables, they are NOT exported to shell.
   TOOL: '{{ .TOOL | default "tofu" }}'
   TFROOT_DIR: "."
 
-
-
 tasks:
   clean:
     dir: "{{ .TFROOT_DIR }}"

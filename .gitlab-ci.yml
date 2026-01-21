@@ -3,7 +3,7 @@ include:
   - component: $CI_SERVER_FQDN/components/opentofu/job-templates@4.0.0
     inputs:
       version: latest
-      opentofu_version: 1.11.1
+      opentofu_version: 1.11.3
       # https://github.com/opentofu/opentofu/releases
       var_file: ${ENVIRONMENT}.tfvars
       auto_define_backend: false
@@ -19,7 +19,7 @@ variables: # all just default values for easier usage, can be overridden
     description: "Name of the tfvars file to use (e.g. dev.tfvars, prod.tfvars)"
   ENVIRONMENT:
     value: "default"
-    description: "Environment to deploy to (e.g. dev, prod)"
+    description: "Environment to deploy to (e.g. dev, prod). Dont use special characters ß !" 
   TOFU_STATE_NAME: 
     value: "default"
     description: "Name of the state file to use (e.g. dev.tfstate, prod.tfstate)"
@@ -36,6 +36,9 @@ variables: # all just default values for easier usage, can be overridden
     value: "${CI_SERVER_HOST}"
     description: "The Gitlab instance base URL without protocol (e.g., gitlab.com or mycompany.gitlab.com)"
 
+
+## these are the ones working in codehub lab environment. remove or change as needed.
+
 .runner-tags: &runner-tags # yaml anchor
   - labwi
   - docker
@@ -47,7 +50,6 @@ variables: # all just default values for easier usage, can be overridden
 plan:
   extends: [.job_defaults, .opentofu:plan]
   stage: plan
-
 
 apply:
   extends: [.job_defaults, .opentofu:apply]
