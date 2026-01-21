@@ -61,7 +61,7 @@ Windows: Please use WSL2 or something similar.
 Syntax:
 
 ```
-task 
+task -l
 # will output all available tasks
 ```
 
